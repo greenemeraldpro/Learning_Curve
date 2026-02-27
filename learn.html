@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Learning Curves</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent1: #00ff94;
+    --accent2: #ff6b6b;
+    --accent3: #6b8aff;
+    --accent4: #ffd166;
+    --accent5: #c084fc;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+    background-image: radial-gradient(ellipse at 20% 0%, rgba(0,255,148,0.05) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 100%, rgba(107,138,255,0.05) 0%, transparent 60%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+  }
+
+  header h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    background: linear-gradient(135deg, #00ff94, #6b8aff, #ffd166);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    margin-top: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--card-accent);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--card-accent);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .card-icon {
+    font-size: 1.75rem;
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: var(--card-accent);
+  }
+
+  .difficulty {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.25rem 0.75rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  .difficulty-dots {
+    display: flex; gap: 3px;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .dot.filled { background: var(--card-accent); }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .section-label:first-of-type { margin-top: 0; }
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  ul li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #94a3b8;
+  }
+
+  ul li::before {
+    content: '▸';
+    color: var(--card-accent);
+    flex-shrink: 0;
+    margin-top: 0.05rem;
+    font-size: 0.75rem;
+  }
+
+  .sources {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .source-item {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+
+  .source-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .badge-yt { background: rgba(255,0,0,0.15); color: #ff6b6b; border: 1px solid rgba(255,0,0,0.2); }
+  .badge-web { background: rgba(107,138,255,0.12); color: #6b8aff; border: 1px solid rgba(107,138,255,0.2); }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.25rem 0;
+  }
+
+  /* card accent colors */
+  .card-pg { --card-accent: var(--accent1); }
+  .card-mysql { --card-accent: var(--accent2); }
+  .card-git { --card-accent: var(--accent4); }
+  .card-django { --card-accent: var(--accent3); }
+  .card-nosql { --card-accent: var(--accent5); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Dev Learning Curves</h1>
+  <p>PostgreSQL · MySQL · Git & GitHub · Python + Django · NoSQL</p>
+</header>
+
+<div class="grid">
+
+  <!-- PostgreSQL -->
+  <div class="card card-pg">
+    <div class="card-header">
+      <span class="card-icon">🐘</span>
+      <span class="card-title">PostgreSQL</span>
+    </div>
+    <div class="difficulty">
+      <div class="difficulty-dots">
+        <div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      Intermediate
+    </div>
+    <div class="section-label">Learning Curve</div>
+    <ul>
+      <li>SQL fundamentals take 1–2 weeks for beginners</li>
+      <li>Relational concepts (keys, joins, normalization) need solid practice</li>
+      <li>Installation & psql CLI feel unfamiliar at first</li>
+      <li>Advanced features (CTEs, window functions, JSONB) take months</li>
+      <li>Performance tuning & indexing strategies require real experience</li>
+      <li>Role/privilege management adds complexity for production use</li>
+    </ul>
+    <div class="divider"></div>
+    <div class="section-label">Resources</div>
+    <div class="sources">
+      <div class="source-item"><span class="source-badge badge-web">Web</span> postgresql.org/docs (official tutorial)</div>
+      <div class="source-item"><span class="source-badge badge-web">Web</span> pgexercises.com (interactive SQL drills)</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> freeCodeCamp — "PostgreSQL Full Course"</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> Amigoscode — PostgreSQL tutorial series</div>
+    </div>
+  </div>
+
+  <!-- MySQL -->
+  <div class="card card-mysql">
+    <div class="card-header">
+      <span class="card-icon">🐬</span>
+      <span class="card-title">MySQL</span>
+    </div>
+    <div class="difficulty">
+      <div class="difficulty-dots">
+        <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      Beginner–Intermediate
+    </div>
+    <div class="section-label">Learning Curve</div>
+    <ul>
+      <li>Easier entry point than PostgreSQL — widely documented</li>
+      <li>MySQL Workbench makes visual DB management approachable</li>
+      <li>CRUD operations learnable in days with guided practice</li>
+      <li>Understanding storage engines (InnoDB vs MyISAM) adds depth</li>
+      <li>Stored procedures, triggers, and views raise the complexity</li>
+      <li>Replication, backups & security hardening for production take time</li>
+    </ul>
+    <div class="divider"></div>
+    <div class="section-label">Resources</div>
+    <div class="sources">
+      <div class="source-item"><span class="source-badge badge-web">Web</span> dev.mysql.com/doc (official docs)</div>
+      <div class="source-item"><span class="source-badge badge-web">Web</span> w3schools.com/mysql (quick reference)</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> Programming with Mosh — "MySQL Full Course"</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> Traversy Media — MySQL crash course</div>
+    </div>
+  </div>
+
+  <!-- Git & GitHub -->
+  <div class="card card-git">
+    <div class="card-header">
+      <span class="card-icon">🌿</span>
+      <span class="card-title">Git & GitHub</span>
+    </div>
+    <div class="difficulty">
+      <div class="difficulty-dots">
+        <div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      Beginner (basics) / Intermediate (advanced)
+    </div>
+    <div class="section-label">Learning Curve</div>
+    <ul>
+      <li>Core commands (init, add, commit, push, pull) learnable in a day</li>
+      <li>Branching & merging logic takes some mental model adjustment</li>
+      <li>Merge conflicts are intimidating but become natural with practice</li>
+      <li>Rebasing, cherry-pick, and stashing need deliberate study</li>
+      <li>GitHub flow, PRs, and code reviews require team collaboration context</li>
+      <li>Git internals (.git folder, refs, objects) are advanced but rewarding</li>
+    </ul>
+    <div class="divider"></div>
+    <div class="section-label">Resources</div>
+    <div class="sources">
+      <div class="source-item"><span class="source-badge badge-web">Web</span> git-scm.com/book (Pro Git — free)</div>
+      <div class="source-item"><span class="source-badge badge-web">Web</span> learngitbranching.js.org (visual, interactive)</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> freeCodeCamp — "Git and GitHub for Beginners"</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> The Odin Project — Git fundamentals playlist</div>
+    </div>
+  </div>
+
+  <!-- Python + Django -->
+  <div class="card card-django">
+    <div class="card-header">
+      <span class="card-icon">🐍</span>
+      <span class="card-title">Python + Django</span>
+    </div>
+    <div class="difficulty">
+      <div class="difficulty-dots">
+        <div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div>
+      </div>
+      Intermediate–Hard
+    </div>
+    <div class="section-label">Learning Curve</div>
+    <ul>
+      <li>Python syntax is beginner-friendly — spend 2–4 weeks on basics first</li>
+      <li>Django's "batteries included" means a lot to learn upfront (ORM, views, URLs, templates)</li>
+      <li>MVT (Model-View-Template) pattern needs time to click</li>
+      <li>Django ORM is powerful but can be a rabbit hole (querysets, select_related)</li>
+      <li>Authentication, middleware, and signals add significant depth</li>
+      <li>Django REST Framework (DRF) is a common next step and adds another layer</li>
+      <li>Deployment (Gunicorn, Nginx, cloud) requires its own learning track</li>
+    </ul>
+    <div class="divider"></div>
+    <div class="section-label">Resources</div>
+    <div class="sources">
+      <div class="source-item"><span class="source-badge badge-web">Web</span> docs.djangoproject.com (official tutorial)</div>
+      <div class="source-item"><span class="source-badge badge-web">Web</span> realpython.com/tutorials/django</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> Corey Schafer — Python + Django series</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> Dennis Ivy — Django for Beginners</div>
+    </div>
+  </div>
+
+  <!-- NoSQL -->
+  <div class="card card-nosql">
+    <div class="card-header">
+      <span class="card-icon">🍃</span>
+      <span class="card-title">NoSQL</span>
+    </div>
+    <div class="difficulty">
+      <div class="difficulty-dots">
+        <div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      Intermediate
+    </div>
+    <div class="section-label">Learning Curve</div>
+    <ul>
+      <li>Shifting from relational thinking to document/key-value/graph models is the biggest mental hurdle</li>
+      <li>MongoDB is the most beginner-friendly NoSQL starting point</li>
+      <li>Schema design is flexible but requires intentional planning to avoid pitfalls</li>
+      <li>Aggregation pipelines in MongoDB are powerful but complex to master</li>
+      <li>Redis (caching & pub/sub) and Cassandra (distributed writes) are distinct sub-fields</li>
+      <li>CAP theorem & consistency trade-offs are important for production decisions</li>
+    </ul>
+    <div class="divider"></div>
+    <div class="section-label">Resources</div>
+    <div class="sources">
+      <div class="source-item"><span class="source-badge badge-web">Web</span> mongodb.com/docs/manual/tutorial (official)</div>
+      <div class="source-item"><span class="source-badge badge-web">Web</span> university.mongodb.com (free courses)</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> freeCodeCamp — "MongoDB Full Course"</div>
+      <div class="source-item"><span class="source-badge badge-yt">YT</span> Traversy Media — MongoDB crash course</div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
